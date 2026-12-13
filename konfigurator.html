@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111110">
+  <meta name="description" content="Állítsa össze saját mobilházát, majd kérjen személyre szabott ajánlatot.">
+  <title>Mobilház konfigurátor | Álom Mobilház</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #111110;
+      --panel: #171716;
+      --panel-raised: #1d1c1a;
+      --line: #393733;
+      --text: #f2f0eb;
+      --muted: #a7a39a;
+      --accent: #c9ab72;
+      --accent-strong: #ddc18a;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Inter", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 15px/1.6 var(--sans);
+    }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      padding: 14px clamp(20px, 5vw, 72px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 17, 16, .94);
+      backdrop-filter: blur(14px);
+    }
+    .header-actions { position: relative; }
+    .menu-toggle {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .menu-toggle:hover, .menu-toggle:focus-visible { border-color: var(--line); outline: none; }
+    .menu-toggle span { display: block; width: 22px; height: 1px; background: currentColor; }
+    .site-menu {
+      position: absolute;
+      top: calc(100% + 15px);
+      right: 0;
+      width: min(280px, calc(100vw - 40px));
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+    }
+    .site-menu[hidden] { display: none; }
+    .site-menu a {
+      display: block;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .16em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background .2s ease, color .2s ease;
+    }
+    .site-menu a:hover, .site-menu a:focus-visible { background: var(--panel-raised); color: var(--accent-strong); outline: none; }
+    .brand {
+      text-decoration: none;
+      font: 500 26px/1 var(--serif);
+      letter-spacing: -.02em;
+    }
+    .brand span {
+      margin-left: 9px;
+      color: var(--muted);
+      font: 10px/1 var(--sans);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 30px;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .back-link:hover, .back-link:focus-visible { color: var(--accent-strong); }
+    .back-link svg { width: 16px; height: 16px; }
+    .page-wrap {
+      width: min(1380px, 100%);
+      margin: 0 auto;
+      padding: 72px clamp(20px, 4vw, 56px) 100px;
+    }
+    .intro { max-width: 760px; margin-bottom: 52px; }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 18px;
+      font: 400 clamp(42px, 6vw, 68px)/.98 var(--serif);
+      letter-spacing: -.025em;
+    }
+    .intro-copy { max-width: 660px; margin-bottom: 0; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 390px);
+      align-items: start;
+      gap: clamp(32px, 5vw, 72px);
+    }
+    .option-groups { min-width: 0; }
+    .option-group { margin: 0 0 56px; }
+    .group-kicker {
+      margin: 0 0 23px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .option-block { margin: 0 0 34px; }
+    .option-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 13px;
+      margin: 0 0 15px;
+    }
+    .option-number { color: var(--muted); font: 500 12px var(--sans); letter-spacing: .1em; }
+    .option-heading h2 { margin: 0; font: 500 31px/1.1 var(--serif); }
+    .option-note { margin: -5px 0 15px 34px; color: var(--muted); font-size: 13px; }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .choice {
+      position: relative;
+      display: flex;
+      min-height: 66px;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .choice:hover { border-color: #777064; background: var(--panel-raised); }
+    .choice:has(input:checked) { border-color: var(--accent); background: #211f1a; }
+    .choice:focus-within { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+    .choice input {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .choice-copy { display: grid; gap: 3px; }
+    .choice-title { font-size: 15px; }
+    .choice-detail { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .summary {
+      position: sticky;
+      top: 98px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .summary-inner { padding: 24px; }
+    .summary-title {
+      margin: 0 0 20px;
+      font: 500 30px/1.1 var(--serif);
+    }
+    .summary-list { display: grid; gap: 0; margin: 0; }
+    .summary-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid #302e2a;
+      font-size: 12px;
+    }
+    .summary-row dt { color: var(--muted); }
+    .summary-row dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .form-wrap { padding: 24px; border-top: 1px solid var(--line); }
+    .form-title { margin: 0 0 17px; font: 500 27px/1.1 var(--serif); }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field span, .consent { color: var(--muted); font-size: 12px; }
+    .field input, .field textarea {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #555149;
+      border-radius: 0;
+      padding: 10px 0;
+      background: transparent;
+      color: var(--text);
+    }
+    .field textarea { min-height: 74px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); outline: none; }
+    .consent { display: flex; align-items: flex-start; gap: 9px; margin: 17px 0; line-height: 1.5; }
+    .consent input { flex: 0 0 auto; margin-top: 3px; accent-color: var(--accent); }
+    .consent a { color: var(--text); text-underline-offset: 3px; }
+    .submit-button {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--accent);
+      padding: 13px 18px;
+      background: var(--accent);
+      color: #181612;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      transition: background .2s ease, color .2s ease;
+    }
+    .submit-button:hover { background: transparent; color: var(--accent-strong); }
+    .fine-print { margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 24px clamp(20px, 5vw, 72px);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .summary { position: static; }
+    }
+    @media (max-width: 560px) {
+      .site-header { min-height: 66px; }
+      .brand { font-size: 23px; }
+      .brand span { font-size: 8px; }
+      .page-wrap { padding-top: 48px; }
+      .intro { margin-bottom: 38px; }
+      .choices { grid-template-columns: minmax(0, 1fr); }
+      .option-heading h2 { font-size: 28px; }
+      .summary-inner, .form-wrap { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Álom Mobilház főoldal">Álom <span>Mobilház</span></a>
+    <div class="header-actions">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menü megnyitása" aria-expanded="false" aria-controls="site-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-menu" id="site-menu" aria-label="Fő navigáció" hidden>
+        <a href="index.html">Főoldal</a>
+        <a href="index.html#modellek">Modellek</a>
+        <a href="fajl/alom-mobilhaz-katalogus.pdf" target="_blank" rel="noopener noreferrer">Katalógus</a>
+        <a href="index.html#jellemzok">Jellemzők</a>
+        <a href="index.html#galeria">Galéria</a>
+        <a href="index.html#elrendezes">Elrendezés</a>
+        <a href="index.html#alaprajzok">Alaprajzok</a>
+        <a href="index.html#kapcsolat">Kapcsolat</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="index.html">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 18-6-6 6-6"></path></svg>
+      Vissza a főoldalra
+    </a>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Személyre szabható mobilház</p>
+      <h1 id="page-title">Állítsa össze a saját házát</h1>
+      <p class="intro-copy">Válassza ki a méretet, a szerkezetet, a burkolatokat és a felszereltséget. Az összesítő minden választásnál frissül; a végén elküldheti ajánlatkérését.</p>
+    </section>
+
+    <div class="layout">
+      <div id="option-groups" class="option-groups" aria-label="Mobilház beállításai"></div>
+
+      <aside class="summary" aria-label="Konfiguráció összesítő és ajánlatkérés">
+        <div class="summary-inner">
+          <h2 class="summary-title">Az Ön háza</h2>
+          <dl id="summary-list" class="summary-list" aria-live="polite"></dl>
+        </div>
+        <div class="form-wrap" id="ajanlatkeres">
+          <h2 class="form-title">Ajánlatkérés</h2>
+          <form action="https://formspree.io/f/xjygjgby" method="POST">
+            <input type="hidden" name="_subject" value="Új konfigurátoros ajánlatkérés – Álom Mobilház">
+            <input type="hidden" name="configuration" id="configuration-field">
+            <label class="field"><span>Név *</span><input name="name" autocomplete="name" required></label>
+            <label class="field"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
+            <label class="field"><span>Telefonszám *</span><input name="phone" type="tel" autocomplete="tel" required></label>
+            <label class="field"><span>Szállítási helyszín (település)</span><input name="location" autocomplete="address-level2"></label>
+            <label class="field"><span>Megjegyzés, egyedi kérés</span><textarea name="message" rows="3"></textarea></label>
+            <label class="consent"><input type="checkbox" name="privacy" required><span>Hozzájárulok, hogy a megadott adataimmal az ajánlatkéréssel kapcsolatban felvegyék velem a kapcsolatot. <a href="index.html#kapcsolat">Kapcsolat</a></span></label>
+            <button class="submit-button" type="submit">Konfiguráció elküldése</button>
+            <p class="fine-print">A konfiguráció tájékoztató jellegű, nem minősül megrendelésnek. A végleges ajánlatot a kiválasztott elemek alapján készítjük el.</p>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">Álom Mobilház · <a href="index.html">Vissza a főoldalra</a></footer>
+
+  <script>
+    (() => {
+      const toggle = document.getElementById("menu-toggle");
+      const menu = document.getElementById("site-menu");
+
+      const closeMenu = () => {
+        menu.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Menü megnyitása");
+      };
+
+      toggle.addEventListener("click", () => {
+        const isOpen = toggle.getAttribute("aria-expanded") === "true";
+        menu.hidden = isOpen;
+        toggle.setAttribute("aria-expanded", String(!isOpen));
+        toggle.setAttribute("aria-label", isOpen ? "Menü megnyitása" : "Menü bezárása");
+      });
+
+      menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMenu();
+      });
+      document.addEventListener("click", (event) => {
+        if (!menu.hidden && !event.target.closest(".header-actions")) closeMenu();
+      });
+    })();
+
+    (() => {
+      const groups = [
+        {
+          title: "Alap", options: [
+            { id: "size", number: "01", title: "Ház mérete", note: "Egy 40HC konténerbe 2 db 20 lábas, vagy 1 db 30 vagy 40 lábas ház fér.", type: "single", values: [
+              ["10 láb", "≈ 3 m · 1,8 t · 1–2 szoba"], ["15 láb", "≈ 4,6 m · 2 t · fürdőszoba nélkül"], ["20 láb", "≈ 6,1 m · 3,2 t"], ["30 láb", "≈ 9,1 m · 4,2 t"], ["40 láb", "≈ 12,2 m · 5,3 t"]
+            ], default: "20 láb" },
+            { id: "rooms", number: "02", title: "Szobák száma", type: "single", dynamicRooms: true, default: "2 szoba" },
+            { id: "ceiling", number: "03", title: "Belmagasság", type: "single", values: ["Standard 2,48 m", "Egyedi magasság · 3 m-ig kérhető"], default: "Standard 2,48 m" },
+            { id: "levels", number: "04", title: "Szintek", type: "single", values: ["Egyszintes", ["Emeletes", "Két szintes kivitel külső vagy belső lépcsővel"]], default: "Egyszintes" }
+          ]
+        },
+        {
+          title: "Szerkezet", options: [
+            { id: "frame", number: "05", title: "Vázszerkezet", type: "single", values: ["Hagyományos kivitelű házváz", "Lapostetős házváz"], default: "Hagyományos kivitelű házváz" },
+            { id: "frameColor", number: "06", title: "Váz színe", type: "single", values: ["Fekete", "Fehér", "Szürke", ["Egyedi szín", "Más szín is kérhető"]], default: "Fekete" },
+            { id: "panelThickness", number: "07", title: "Falpanel vastagsága", type: "single", values: ["50 mm", "75 mm", "100 mm"], default: "75 mm" },
+            { id: "insulation", number: "08", title: "Falpanel szigetelés", type: "single", values: ["EPS", "PU (poliuretán)", "Kőzetgyapot"], default: "EPS" }
+          ]
+        },
+        {
+          title: "Külső megjelenés", options: [
+            { id: "outerPanel", number: "09", title: "Külső falpanel típusa", note: "A standard falpanel színének megváltoztatása díjmentes.", type: "single", values: ["Standard falpanel", "Domború fémpanel", "Great Wall panel"], default: "Standard falpanel" },
+            { id: "outerColor", number: "10", title: "Külső falpanel színe", type: "single", values: ["Szürke", "Fehér", "Fa hatású", "Zöld", "Kék", "Terepmintás"], default: "Szürke" },
+            { id: "terrace", number: "11", title: "Terasz és tető", type: "single", values: ["Nincs", "Terasz", "Terasz teraszfedéssel", "Terasz és nyeregtető", "Terasz tetővel és lépcsővel"], default: "Nincs" }
+          ]
+        },
+        {
+          title: "Belső tér", options: [
+            { id: "innerPanel", number: "12", title: "Belső falpanel", note: "A szénkristály és bambuszrost lemez színe egyedi kérésben jelezhető.", type: "single", values: ["Fehér (standard)", "Szénkristály lemez", "Bambuszrost lemez"], default: "Fehér (standard)" },
+            { id: "floor", number: "13", title: "Padlóburkolat", type: "single", values: [["PVC padló", "2 mm · több színben"], ["SPC padló", "4 mm · több színben"]], default: "PVC padló" },
+            { id: "kitchen", number: "14", title: "Konyha", type: "single", values: ["Nincs konyha", "Egyenes konyhasor", "L alakú konyha"], default: "Egyenes konyhasor" },
+            { id: "bathroom", number: "15", title: "Fürdőszoba", type: "single", values: ["Nincs fürdőszoba", "Zuhanykabin", "Zuhanytálca", "Kád", "Csak mosdószekrénnyel"], default: "Zuhanykabin" }
+          ]
+        },
+        {
+          title: "Nyílászárók", options: [
+            { id: "door", number: "16", title: "Bejárati ajtó", type: "single", values: ["Tolóajtó", "Kétszárnyú ajtó", "Egyszárnyú ajtó", "Egyszárnyú acélajtó", "Biztonsági ajtó", "Oldalra nyíló harmonikaajtó"], default: "Kétszárnyú ajtó" },
+            { id: "windows", number: "17", title: "Ablakok és üvegfalak", note: "Több is választható.", type: "multiple", values: ["Hagyományos ablak", "Padlótól mennyezetig ablak", ["Üvegfal", "Üvegezett függönyfal"]], default: ["Hagyományos ablak"] }
+          ]
+        },
+        {
+          title: "Extrák", options: [
+            { id: "extras", number: "18", title: "Egyéb extrák", type: "multiple", values: ["Elektromos fűtőfólia", ["Napelem rendszer", "Napelem, akkumulátor, inverter, kapcsolók"], "Klímaberendezés", "A ház alsó szigetelése", "Teraszburkolat", "Ablakrács", "Szúnyogháló", "Utánfutó"], default: [] }
+          ]
+        },
+        {
+          title: "Szállítás", options: [
+            { id: "shipping", number: "19", title: "Szállítás", type: "single", values: [["Szállítást kérek", "Konténeres szállítás a helyszínre"], "Saját szállítás"], default: "Szállítást kérek" }
+          ]
+        }
+      ];
+
+      const state = {};
+      const groupsRoot = document.getElementById("option-groups");
+      const summaryRoot = document.getElementById("summary-list");
+      const roomLimits = { "10 láb": 2, "15 láb": 2, "20 láb": 4, "30 láb": 6, "40 láb": 8 };
+
+      const labelOf = (value) => Array.isArray(value) ? value[0] : value;
+      const detailOf = (value) => Array.isArray(value) ? value[1] : "";
+      const valuesFor = (option) => {
+        if (option.dynamicRooms) {
+          const count = roomLimits[state.size] || 4;
+          return Array.from({ length: count }, (_, index) => `${index + 1} ${index === 0 ? "szoba" : "szoba"}`);
+        }
+        if (option.id === "bathroom" && state.size === "15 láb") {
+          return ["Nincs fürdőszoba"];
+        }
+        return option.values;
+      };
+
+      function renderOption(option) {
+        const block = document.createElement("section");
+        block.className = "option-block";
+        const heading = document.createElement("div");
+        heading.className = "option-heading";
+        heading.innerHTML = `<span class="option-number">${option.number}</span><h2>${option.title}</h2>`;
+        block.appendChild(heading);
+        if (option.note) {
+          const note = document.createElement("p");
+          note.className = "option-note";
+          note.textContent = option.note;
+          block.appendChild(note);
+        }
+
+        const choices = document.createElement("div");
+        choices.className = "choices";
+        choices.setAttribute("role", option.type === "multiple" ? "group" : "radiogroup");
+        choices.setAttribute("aria-label", option.title);
+        for (const [index, rawValue] of valuesFor(option).entries()) {
+          const value = labelOf(rawValue);
+          const id = `${option.id}-${index}`;
+          const label = document.createElement("label");
+          label.className = "choice";
+          const input = document.createElement("input");
+          input.type = option.type === "multiple" ? "checkbox" : "radio";
+          input.name = option.id;
+          input.id = id;
+          input.value = value;
+          const checked = option.type === "multiple"
+            ? state[option.id].includes(value)
+            : state[option.id] === value;
+          input.checked = checked;
+          input.addEventListener("change", () => {
+            if (option.type === "multiple") {
+              const next = new Set(state[option.id]);
+              input.checked ? next.add(value) : next.delete(value);
+              state[option.id] = [...next];
+            } else {
+              state[option.id] = value;
+              if (option.id === "size") {
+                const maxRooms = roomLimits[value];
+                const currentRooms = Number.parseInt(state.rooms, 10);
+                if (currentRooms > maxRooms) state.rooms = `${maxRooms} szoba`;
+                if (value === "15 láb") state.bathroom = "Nincs fürdőszoba";
+                renderAll();
+                return;
+              }
+            }
+            renderSummary();
+          });
+          const copy = document.createElement("span");
+          copy.className = "choice-copy";
+          const title = document.createElement("span");
+          title.className = "choice-title";
+          title.textContent = value;
+          copy.appendChild(title);
+          const detail = detailOf(rawValue);
+          if (detail) {
+            const detailText = document.createElement("span");
+            detailText.className = "choice-detail";
+            detailText.textContent = detail;
+            copy.appendChild(detailText);
+          }
+          label.append(input, copy);
+          choices.appendChild(label);
+        }
+        block.appendChild(choices);
+        return block;
+      }
+
+      function renderAll() {
+        groupsRoot.replaceChildren();
+        for (const group of groups) {
+          const section = document.createElement("section");
+          section.className = "option-group";
+          const title = document.createElement("p");
+          title.className = "group-kicker";
+          title.textContent = group.title;
+          section.appendChild(title);
+          for (const option of group.options) section.appendChild(renderOption(option));
+          groupsRoot.appendChild(section);
+        }
+        renderSummary();
+      }
+
+      function renderSummary() {
+        summaryRoot.replaceChildren();
+        const rows = [];
+        for (const group of groups) {
+          for (const option of group.options) {
+            let value = state[option.id];
+            if (option.id === "extras" || option.id === "windows") {
+              value = value.length ? value.join(", ") : "Nincs";
+            }
+            rows.push([option.title, value]);
+          }
+        }
+        for (const [name, value] of rows) {
+          const row = document.createElement("div");
+          row.className = "summary-row";
+          const term = document.createElement("dt");
+          term.textContent = name;
+          const description = document.createElement("dd");
+          description.textContent = value;
+          row.append(term, description);
+          summaryRoot.appendChild(row);
+        }
+        document.getElementById("configuration-field").value = rows
+          .map(([name, value]) => `${name}: ${value}`)
+          .join("\n");
+      }
+
+      for (const group of groups) {
+        for (const option of group.options) {
+          state[option.id] = Array.isArray(option.default)
+            ? [...option.default]
+            : option.default;
+        }
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
